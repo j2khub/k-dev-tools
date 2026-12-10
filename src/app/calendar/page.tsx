@@ -4,15 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import { ChevronLeft, ChevronRight, CalendarDays, Clock } from "lucide-react";
 
 import Holidays from "date-holidays";
-import {
-  y2018, y2019, y2020, y2021, y2022, y2023, y2024, y2025, y2026,
-} from "@hyunbinseo/holidays-kr";
-
-// holidays-kr: 관보(월력요항) 기반 정확한 한국 공휴일 데이터
-const KR_DATA: Record<number, Readonly<Record<string, ReadonlyArray<string>>>> = {
-  2018: y2018, 2019: y2019, 2020: y2020, 2021: y2021,
-  2022: y2022, 2023: y2023, 2024: y2024, 2025: y2025, 2026: y2026,
-};
+import { KR_HOLIDAYS, KR_MAX_YEAR, KR_MIN_YEAR } from "@/lib/kr-holidays";
 
 const COUNTRIES = [
   { code: "KR", name: "대한민국" },
@@ -86,7 +78,7 @@ interface Holiday {
 
 /** 한국 공휴일 — holidays-kr 관보 데이터 사용 */
 function getKoreanHolidays(year: number): Holiday[] {
-  const data = KR_DATA[year];
+  const data = KR_HOLIDAYS[year];
   if (!data) return []; // 데이터 없는 연도
   const holidays: Holiday[] = [];
   for (const [dateStr, names] of Object.entries(data)) {
@@ -231,9 +223,8 @@ export default function CalendarPage() {
           className="px-3 py-2 text-sm border rounded-md bg-background"
         >
           {(() => {
-            const krYears = Object.keys(KR_DATA).map(Number);
-            const minYear = country === "KR" ? Math.min(...krYears) : now.getFullYear() - 5;
-            const maxYear = country === "KR" ? Math.max(...krYears) : now.getFullYear() + 5;
+            const minYear = country === "KR" ? KR_MIN_YEAR : now.getFullYear() - 5;
+            const maxYear = country === "KR" ? KR_MAX_YEAR : now.getFullYear() + 5;
             return Array.from(
               { length: maxYear - minYear + 1 },
               (_, i) => minYear + i
@@ -382,7 +373,9 @@ export default function CalendarPage() {
         </div>
         {monthHolidays.length === 0 ? (
           <div className="p-6 text-center text-sm text-muted-foreground">
-            이번 달 공휴일이 없습니다
+            {country === "KR" && !KR_HOLIDAYS[year]
+              ? `${year}년 공휴일 자료가 아직 없습니다 (월력요항 발표 후 반영)`
+              : "이번 달 공휴일이 없습니다"}
           </div>
         ) : (
           <ul className="divide-y">
