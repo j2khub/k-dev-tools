@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { BookOpen, Clock, Star, Sparkles, PenLine } from "lucide-react";
+import { BookOpen, Clock, Star, Sparkles, CalendarDays, ExternalLink } from "lucide-react";
 
 // ── 타입 ──
 
 interface BookItem {
+  rank: number;
   itemId: number;
   title: string;
   link: string;
@@ -21,8 +22,8 @@ interface BookItem {
 
 interface BooksData {
   bestsellers: BookItem[];
-  newSpecial: BookItem[];
-  blogBest: BookItem[];
+  newBooks: BookItem[];
+  monthly: BookItem[];
   timestamp: number;
 }
 
@@ -35,21 +36,33 @@ function formatKRW(price: number): string {
 
 // ── 책 카드 ──
 
-function BookCard({ book }: { book: BookItem }) {
+function BookCard({ book, showRank }: { book: BookItem; showRank?: boolean }) {
   return (
     <a
       href={book.link}
       target="_blank"
       rel="noopener noreferrer"
+      aria-label={`${book.title} — 예스24 상세 페이지`}
       className="rounded-lg border bg-card hover:border-primary/30 transition-colors overflow-hidden group"
     >
-      <div className="aspect-[2/3] bg-muted overflow-hidden">
-        <img
-          src={book.cover}
-          alt={book.title}
-          loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-        />
+      <div className="relative aspect-[2/3] bg-muted overflow-hidden">
+        {book.cover ? (
+          <img
+            src={book.cover}
+            alt={book.title}
+            loading="lazy"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+            <BookOpen className="h-8 w-8" />
+          </div>
+        )}
+        {showRank && book.rank > 0 && (
+          <span className="absolute top-1.5 left-1.5 min-w-6 h-6 px-1.5 rounded-md bg-background/90 text-xs font-bold tabular-nums flex items-center justify-center">
+            {book.rank}
+          </span>
+        )}
       </div>
       <div className="p-2.5">
         <p
@@ -71,6 +84,9 @@ function BookCard({ book }: { book: BookItem }) {
             {formatKRW(book.priceSales)}
           </p>
         </div>
+        <p className="mt-1.5 text-[11px] text-muted-foreground group-hover:text-primary flex items-center gap-0.5">
+          예스24 상세 <ExternalLink className="h-3 w-3" />
+        </p>
       </div>
     </a>
   );
@@ -125,8 +141,11 @@ export default function BooksPage() {
 
   const fetchData = useCallback(async () => {
     try {
-      const res = await fetch("/api/aladin/bestsellers");
-      if (!res.ok) throw new Error("데이터를 불러올 수 없습니다");
+      const res = await fetch("/api/books");
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? "데이터를 불러올 수 없습니다");
+      }
       const json = await res.json();
       setData(json);
       setLastUpdated(json.timestamp);
@@ -169,45 +188,58 @@ export default function BooksPage() {
         </div>
       )}
 
-      {/* 베스트셀러 */}
+      {/* 종합 베스트셀러 */}
       <Section
         icon={<Star className="h-5 w-5 text-yellow-500" />}
-        title="베스트셀러"
+        title="종합 베스트셀러"
       >
         {loading
           ? skeletons
           : data?.bestsellers.map((book) => (
-              <BookCard key={book.itemId} book={book} />
+              <BookCard key={book.itemId} book={book} showRank />
             ))}
       </Section>
 
-      {/* 주목할만한 신간 */}
-      <Section
-        icon={<Sparkles className="h-5 w-5 text-blue-500" />}
-        title="주목할만한 신간"
-      >
-        {loading
-          ? skeletons
-          : data?.newSpecial.map((book) => (
-              <BookCard key={book.itemId} book={book} />
-            ))}
-      </Section>
+      {/* 주목할 신간 */}
+      {(loading || (data?.newBooks.length ?? 0) > 0) && (
+        <Section
+          icon={<Sparkles className="h-5 w-5 text-blue-500" />}
+          title="주목할 신간"
+        >
+          {loading
+            ? skeletons
+            : data?.newBooks.map((book) => (
+                <BookCard key={book.itemId} book={book} />
+              ))}
+        </Section>
+      )}
 
-      {/* 블로거 베스트 */}
-      <Section
-        icon={<PenLine className="h-5 w-5 text-purple-500" />}
-        title="블로거 베스트"
-      >
-        {loading
-          ? skeletons
-          : data?.blogBest.map((book) => (
-              <BookCard key={book.itemId} book={book} />
-            ))}
-      </Section>
+      {/* 월간 베스트셀러 */}
+      {(loading || (data?.monthly.length ?? 0) > 0) && (
+        <Section
+          icon={<CalendarDays className="h-5 w-5 text-purple-500" />}
+          title="월간 베스트셀러"
+        >
+          {loading
+            ? skeletons
+            : data?.monthly.map((book) => (
+                <BookCard key={book.itemId} book={book} showRank />
+              ))}
+        </Section>
+      )}
 
-      {/* 출처 */}
+      {/* 출처 — 예스24 Open API 이용 조건에 따라 출처와 상세 링크를 표시한다 */}
       <p className="text-xs text-muted-foreground text-center mt-4">
-        데이터 출처: 알라딘 OpenAPI | 캐시 주기: 1시간
+        데이터 출처:{" "}
+        <a
+          href="https://www.yes24.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-2 hover:text-foreground"
+        >
+          예스24
+        </a>{" "}
+        Open API | 캐시 주기: 30분
       </p>
     </div>
   );
