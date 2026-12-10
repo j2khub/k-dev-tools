@@ -131,9 +131,19 @@ export default function WeatherPage() {
   }, [fetchData]);
 
   const city = cities[selectedCity];
-  const now = new Date();
-  const currentHour = now.getHours();
-  const todayStr = now.toISOString().split("T")[0];
+  // 예보 시각은 Asia/Seoul 기준 문자열("YYYY-MM-DDTHH:mm")이므로 오늘 날짜·시각도 서울 기준으로 맞춘다.
+  // toISOString()은 UTC라 KST 0~9시에는 전날 날짜가 되어 시간별 차트가 비었다.
+  const seoulNow = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const part = (type: string) => seoulNow.find((p) => p.type === type)?.value ?? "";
+  const todayStr = `${part("year")}-${part("month")}-${part("day")}`;
+  const currentHour = Number(part("hour"));
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
@@ -265,7 +275,7 @@ export default function WeatherPage() {
                   return todayIndices.map((idx) => {
                     const temp = city.hourly.temperature_2m[idx];
                     const precip = city.hourly.precipitation_probability[idx];
-                    const hour = new Date(city.hourly.time[idx]).getHours();
+                    const hour = Number(city.hourly.time[idx].slice(11, 13));
                     const heightPct = ((temp - minT) / range) * 70 + 20; // 20~90%
                     const isCurrent = hour === currentHour;
                     const isRainy = precip >= 50;
