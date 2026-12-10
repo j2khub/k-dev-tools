@@ -6,14 +6,25 @@ import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
 import { CommandMenu } from "./CommandMenu";
 import { Wrench, Menu, X } from "lucide-react";
+import { tools } from "@/lib/tools-list";
 
 const navLinks = [
   { href: "/tools", label: "도구" },
+  { href: "/games", label: "게임" },
   { href: "/finance", label: "금융" },
   { href: "/books", label: "도서" },
   { href: "/weather", label: "날씨" },
   { href: "/calendar", label: "달력" },
 ];
+
+// 게임은 /tools/ 아래에 있지만 메뉴에서는 「게임」으로 표시한다
+const gameHrefs = new Set(tools.filter((t) => t.category === "게임").map((t) => t.href));
+
+function isActiveLink(pathname: string, href: string): boolean {
+  const path = pathname.replace(/\/$/, "");
+  if (gameHrefs.has(path)) return href === "/games";
+  return path === href || path.startsWith(href + "/");
+}
 
 export function Header() {
   const pathname = usePathname();
@@ -29,8 +40,7 @@ export function Header() {
           </Link>
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive =
-                pathname === link.href || pathname.startsWith(link.href + "/");
+              const isActive = isActiveLink(pathname, link.href);
               return (
                 <Link
                   key={link.href}
@@ -67,8 +77,7 @@ export function Header() {
         <nav className="md:hidden border-t bg-background">
           <div className="max-w-6xl mx-auto px-4 py-2 flex flex-col gap-1">
             {navLinks.map((link) => {
-              const isActive =
-                pathname === link.href || pathname.startsWith(link.href + "/");
+              const isActive = isActiveLink(pathname, link.href);
               return (
                 <Link
                   key={link.href}

@@ -439,6 +439,55 @@ export const tools: Tool[] = [
     href: "/tools/file-size-calc",
     category: "개발도구",
   },
+  // ── 게임 ──
+  {
+    name: "반응속도 테스트",
+    description: "화면이 초록색으로 바뀌는 순간 눌러 반응속도를 밀리초로 잽니다",
+    href: "/tools/reaction-time",
+    category: "게임",
+  },
+  {
+    name: "타자 연습",
+    description: "한글·영문 문장을 따라 치며 타수와 정확도를 잽니다",
+    href: "/tools/typing-practice",
+    category: "게임",
+  },
+  {
+    name: "사다리타기",
+    description: "참가자와 결과를 넣고 사다리를 타서 공정하게 정합니다",
+    href: "/tools/ladder-game",
+    category: "게임",
+  },
+  {
+    name: "돌림판",
+    description: "항목을 넣고 돌림판을 돌려 하나를 뽑습니다. 가중치를 줄 수 있습니다",
+    href: "/tools/roulette",
+    category: "게임",
+  },
+  {
+    name: "오목",
+    description: "컴퓨터나 친구와 15×15 판에서 오목을 둡니다",
+    href: "/tools/gomoku",
+    category: "게임",
+  },
+  {
+    name: "구구단 퀴즈",
+    description: "원하는 단을 골라 구구단 문제를 풀고 점수와 틀린 문제를 확인합니다",
+    href: "/tools/times-table",
+    category: "게임",
+  },
+  {
+    name: "로또 번호 생성기",
+    description: "1부터 45까지 숫자 중 6개를 무작위로 뽑습니다. 고정·제외 번호를 정할 수 있습니다",
+    href: "/tools/lotto-generator",
+    category: "게임",
+  },
+  {
+    name: "점심 메뉴 고르기",
+    description: "오늘 뭐 먹을지 종류별 메뉴 중에서 무작위로 골라 줍니다",
+    href: "/tools/menu-picker",
+    category: "게임",
+  },
 ];
 
 export const categories = [...new Set(tools.map((t) => t.category))];
