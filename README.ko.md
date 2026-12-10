@@ -30,7 +30,7 @@
 정보 페이지:
 
 - **금융**: 주요 지수, 환율, 원자재, 암호화폐, 채권 금리와 VIX 기반 시장 심리 지표(Yahoo Finance)
-- **도서**: 베스트셀러와 신간(알라딘)
+- **도서**: 베스트셀러와 신간(예스24)
 - **날씨**: 국내 주요 8개 도시의 시간별, 7일 예보(Open-Meteo, 기상청 모델)
 - **달력**: 13개국 공휴일과 디데이
 
@@ -57,7 +57,7 @@
 Next.js (정적 export) ──► out/ ──► Cloudflare Workers 정적 자산
 src/worker.ts
   ├─ /api/finance/*   Yahoo Finance 중계
-  ├─ /api/aladin/*    알라딘 베스트셀러 중계
+  ├─ /api/books       예스24 Open API 중계 + KV 캐시
   ├─ /api/weather/*   Open-Meteo 중계 + KV 캐시, 30분 주기 Cron 갱신
   └─ 그 밖의 경로      정적 자산, 모든 응답에 보안 헤더 적용
 ```
@@ -75,7 +75,7 @@ npm run dev        # http://localhost:3000
 npm run build      # out/ 에 정적 export
 ```
 
-직접 배포하려면 Cloudflare 계정이 필요합니다. `WEATHER_CACHE` 용 KV 네임스페이스를 만들어 그 ID 를 `wrangler.jsonc` 에 등록하고, `npx wrangler secret put ALADIN_API_KEY` 로 알라딘 API 키를 등록한 뒤 `npx wrangler deploy` 를 실행합니다.
+직접 배포하려면 Cloudflare 계정이 필요합니다. `WEATHER_CACHE` 용 KV 네임스페이스를 만들어 그 ID 를 `wrangler.jsonc` 에 등록하고, `npx wrangler secret put YES24_API_KEY` 로 예스24 API 키를 등록한 뒤 `npx wrangler deploy` 를 실행합니다.
 
 ## 변경 이력
 

@@ -30,7 +30,7 @@
 情報ページ：
 
 - **金融**：主要指数、為替、商品、暗号資産、債券利回りと VIX に基づく市場心理（Yahoo Finance）
-- **書籍**：ベストセラーと新刊（Aladin）
+- **書籍**：ベストセラーと新刊（YES24）
 - **天気**：韓国の主要 8 都市の時間別・7 日間予報（Open-Meteo、韓国気象庁モデル）
 - **カレンダー**：13 か国の祝日と D-day
 
@@ -59,7 +59,7 @@
 Next.js（静的 export）──► out/ ──► Cloudflare Workers の静的アセット
 src/worker.ts
   ├─ /api/finance/*   Yahoo Finance の中継
-  ├─ /api/aladin/*    Aladin ベストセラーの中継
+  ├─ /api/books       YES24 Open API の中継 + KV キャッシュ
   ├─ /api/weather/*   Open-Meteo の中継 + KV キャッシュ、30 分ごとの Cron で更新
   └─ それ以外         静的アセット。すべての応答にセキュリティヘッダーを付与
 ```
@@ -77,7 +77,7 @@ npm run dev        # http://localhost:3000
 npm run build      # out/ に静的 export
 ```
 
-自分の環境にデプロイするには Cloudflare アカウントが必要です。`WEATHER_CACHE` 用の KV ネームスペースを作って ID を `wrangler.jsonc` に設定し、`npx wrangler secret put ALADIN_API_KEY` で Aladin の API キーを登録してから `npx wrangler deploy` を実行します。
+自分の環境にデプロイするには Cloudflare アカウントが必要です。`WEATHER_CACHE` 用の KV ネームスペースを作って ID を `wrangler.jsonc` に設定し、`npx wrangler secret put YES24_API_KEY` で YES24 の API キーを登録してから `npx wrangler deploy` を実行します。
 
 ## 変更履歴
 
