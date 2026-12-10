@@ -30,7 +30,7 @@ Files you process stay in your browser. Nothing is uploaded.</p>
 Live pages:
 
 - **Finance**: indices, exchange rates, commodities, crypto and bond yields, with a VIX-based market mood gauge (Yahoo Finance)
-- **Books**: bestsellers and new releases (Aladin)
+- **Books**: bestsellers and new releases (YES24)
 - **Weather**: 8 Korean cities, hourly and 7-day forecast (Open-Meteo, KMA model)
 - **Calendar**: public holidays for 13 countries with a D-day counter
 
@@ -59,7 +59,7 @@ The tools run entirely in the browser. PDFs, images, HWP documents and text are 
 Next.js (static export) ──► out/ ──► Cloudflare Workers static assets
 src/worker.ts
   ├─ /api/finance/*   Yahoo Finance proxy
-  ├─ /api/aladin/*    Aladin bestseller proxy
+  ├─ /api/books       YES24 Open API proxy + KV cache
   ├─ /api/weather/*   Open-Meteo proxy + KV cache, refreshed by a 30-minute cron
   └─ everything else  static assets, with security headers on every response
 ```
@@ -77,7 +77,7 @@ npm run dev        # http://localhost:3000
 npm run build      # static export to out/
 ```
 
-To deploy your own copy you need a Cloudflare account. Create a KV namespace for `WEATHER_CACHE` and put its id in `wrangler.jsonc`, set the `ALADIN_API_KEY` secret with `npx wrangler secret put ALADIN_API_KEY`, then run `npx wrangler deploy`.
+To deploy your own copy you need a Cloudflare account. Create a KV namespace for `WEATHER_CACHE` and put its id in `wrangler.jsonc`, set the `YES24_API_KEY` secret with `npx wrangler secret put YES24_API_KEY`, then run `npx wrangler deploy`.
 
 ## Changelog
 

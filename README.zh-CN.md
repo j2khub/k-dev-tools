@@ -30,7 +30,7 @@
 信息页面：
 
 - **金融**：主要指数、汇率、大宗商品、加密货币、债券收益率，以及基于 VIX 的市场情绪指标（Yahoo Finance）
-- **图书**：畅销书与新书（Aladin）
+- **图书**：畅销书与新书（YES24）
 - **天气**：韩国 8 个主要城市的逐小时与 7 天预报（Open-Meteo，韩国气象厅模型）
 - **日历**：13 个国家的公共假日与倒计时
 
@@ -59,7 +59,7 @@
 Next.js（静态导出）──► out/ ──► Cloudflare Workers 静态资源
 src/worker.ts
   ├─ /api/finance/*   Yahoo Finance 代理
-  ├─ /api/aladin/*    Aladin 畅销书代理
+  ├─ /api/books       YES24 Open API 代理 + KV 缓存
   ├─ /api/weather/*   Open-Meteo 代理 + KV 缓存，每 30 分钟由 Cron 刷新
   └─ 其他路径          静态资源，所有响应都带安全响应头
 ```
@@ -77,7 +77,7 @@ npm run dev        # http://localhost:3000
 npm run build      # 静态导出到 out/
 ```
 
-要部署自己的副本，需要一个 Cloudflare 账号：为 `WEATHER_CACHE` 创建 KV 命名空间并把 ID 填入 `wrangler.jsonc`，用 `npx wrangler secret put ALADIN_API_KEY` 设置 Aladin API 密钥，然后运行 `npx wrangler deploy`。
+要部署自己的副本，需要一个 Cloudflare 账号：为 `WEATHER_CACHE` 创建 KV 命名空间并把 ID 填入 `wrangler.jsonc`，用 `npx wrangler secret put YES24_API_KEY` 设置 YES24 API 密钥，然后运行 `npx wrangler deploy`。
 
 ## 更新记录
 
