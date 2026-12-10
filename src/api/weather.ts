@@ -1,55 +1,13 @@
-// Open-Meteo API — 한국 주요 도시 날씨
+// Open-Meteo API — 한국 주요 도시 날씨 (KV 캐시 + Cron 갱신)
+// 조회·검증 로직은 화면과 같은 src/lib/weather-client.ts 를 쓴다.
 
-interface CityConfig {
-  id: string;
-  name: string;
-  lat: number;
-  lon: number;
-}
-
-const CITIES: CityConfig[] = [
-  { id: "seoul", name: "서울", lat: 37.5665, lon: 126.978 },
-  { id: "busan", name: "부산", lat: 35.1796, lon: 129.0756 },
-  { id: "incheon", name: "인천", lat: 37.4563, lon: 126.7052 },
-  { id: "daegu", name: "대구", lat: 35.8714, lon: 128.6014 },
-  { id: "daejeon", name: "대전", lat: 36.3504, lon: 127.3845 },
-  { id: "gwangju", name: "광주", lat: 35.1595, lon: 126.8526 },
-  { id: "ulsan", name: "울산", lat: 35.5384, lon: 129.3114 },
-  { id: "jeju", name: "제주", lat: 33.4996, lon: 126.5312 },
-];
+import { fetchWeatherWithFallback, parseWeatherResults, CITIES } from "../lib/weather-client";
 
 const KV_KEY = "weather-forecast";
+const KV_TTL_SECONDS = 3600; // 1시간 후 자동 만료 (백업)
 
-async function fetchFromOpenMeteo(): Promise<Record<string, unknown>> {
-  const params = new URLSearchParams({
-    latitude: CITIES.map((c) => c.lat).join(","),
-    longitude: CITIES.map((c) => c.lon).join(","),
-    current: [
-      "temperature_2m",
-      "relative_humidity_2m",
-      "apparent_temperature",
-      "precipitation",
-      "weather_code",
-      "wind_speed_10m",
-      "wind_direction_10m",
-    ].join(","),
-    hourly: "temperature_2m,precipitation_probability,weather_code",
-    daily: [
-      "weather_code",
-      "temperature_2m_max",
-      "temperature_2m_min",
-      "precipitation_sum",
-      "sunrise",
-      "sunset",
-    ].join(","),
-    timezone: "Asia/Seoul",
-    models: "kma_seamless",
-    forecast_days: "7",
-  });
-
-  const url = `https://api.open-meteo.com/v1/forecast?${params.toString()}`;
+async function fetchJsonWithRetry(url: string): Promise<unknown> {
   let res: Response | null = null;
-
   for (let attempt = 0; attempt < 3; attempt++) {
     if (attempt > 0) await new Promise((r) => setTimeout(r, 2000 * attempt));
     res = await fetch(url, {
@@ -58,84 +16,73 @@ async function fetchFromOpenMeteo(): Promise<Record<string, unknown>> {
     });
     if (res.status !== 429) break;
   }
-
   if (!res || !res.ok) throw new Error(`Open-Meteo ${res?.status}`);
-
-  const results: unknown[] = await res.json();
-  const cities: Record<string, unknown> = {};
-
-  results.forEach((data: any, i: number) => {
-    const city = CITIES[i];
-    const hourly = data.hourly;
-    cities[city.id] = {
-      id: city.id,
-      name: city.name,
-      current: data.current,
-      hourly: {
-        time: hourly.time.slice(0, 48),
-        temperature_2m: hourly.temperature_2m.slice(0, 48),
-        precipitation_probability: (hourly.precipitation_probability ?? []).slice(0, 48),
-        weather_code: hourly.weather_code.slice(0, 48),
-      },
-      daily: data.daily,
-    };
-  });
-
-  return cities;
+  return res.json();
 }
 
-/** Cron trigger: 30분마다 날씨 데이터를 KV에 저장 */
+async function fetchFromOpenMeteo() {
+  return fetchWeatherWithFallback(fetchJsonWithRetry, (model, err) => {
+    console.warn(`Weather model ${model ?? "best_match"} unusable, trying next:`, String(err));
+  });
+}
+
+/** KV 값이 화면에 내보낼 만큼 온전한지 확인한다. 예전 버전이 저장한 null 캐시를 걸러낸다. */
+function isUsableCache(raw: string): boolean {
+  try {
+    const parsed = JSON.parse(raw) as { cities?: Record<string, unknown> };
+    const list = CITIES.map((c) => {
+      const city = parsed.cities?.[c.id] as { current?: unknown; hourly?: unknown; daily?: unknown } | undefined;
+      return { current: city?.current, hourly: city?.hourly, daily: city?.daily };
+    });
+    parseWeatherResults(list);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function storeCache(kv: KVNamespace, cities: Record<string, unknown>, model: string): Promise<string> {
+  const body = JSON.stringify({ cities, model, timestamp: Date.now() });
+  await kv.put(KV_KEY, body, { expirationTtl: KV_TTL_SECONDS });
+  return body;
+}
+
+/** Cron trigger: 30분마다 날씨 데이터를 KV에 저장. 값이 비면 기존 캐시를 덮어쓰지 않는다. */
 export async function refreshWeatherCache(kv: KVNamespace): Promise<void> {
   try {
-    const cities = await fetchFromOpenMeteo();
-    if (Object.keys(cities).length > 0) {
-      await kv.put(
-        KV_KEY,
-        JSON.stringify({ cities, timestamp: Date.now() }),
-        { expirationTtl: 3600 } // 1시간 후 자동 만료 (백업)
-      );
-      console.log(`Weather cache updated: ${Object.keys(cities).length} cities`);
-    }
+    const { cities, model } = await fetchFromOpenMeteo();
+    await storeCache(kv, cities, model);
+    console.log(`Weather cache updated: ${Object.keys(cities).length} cities (model ${model})`);
   } catch (err) {
-    console.error("Weather cache refresh failed:", err);
+    console.error("Weather cache refresh failed (cache left unchanged):", err);
   }
 }
 
-/** API 핸들러: KV에서 읽기, 없으면 직접 fetch 시도 */
-export async function handleWeatherForecast(kv: KVNamespace): Promise<Response> {
-  // KV에서 캐시된 데이터 조회
-  const cached = await kv.get(KV_KEY);
-  if (cached) {
-    return new Response(cached, {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=1800, s-maxage=1800",
-      },
-    });
-  }
+const JSON_OK_HEADERS = {
+  "Content-Type": "application/json",
+  "Cache-Control": "public, max-age=1800, s-maxage=1800",
+};
 
-  // KV에 없으면 직접 fetch 시도 (최초 배포 등)
-  let cities: Record<string, unknown> = {};
+/** API 핸들러: 온전한 KV 캐시를 우선 쓰고, 없으면 직접 조회. 그래도 비면 503 으로 실패를 드러낸다. */
+export async function handleWeatherForecast(kv: KVNamespace): Promise<Response> {
+  const cached = await kv.get(KV_KEY);
+  if (cached && isUsableCache(cached)) {
+    return new Response(cached, { headers: JSON_OK_HEADERS });
+  }
+  if (cached) console.warn("Weather KV cache is incomplete; refetching");
+
   try {
-    cities = await fetchFromOpenMeteo();
-    if (Object.keys(cities).length > 0) {
-      await kv.put(
-        KV_KEY,
-        JSON.stringify({ cities, timestamp: Date.now() }),
-        { expirationTtl: 3600 }
-      );
-    }
+    const { cities, model } = await fetchFromOpenMeteo();
+    const body = await storeCache(kv, cities, model);
+    return new Response(body, { headers: JSON_OK_HEADERS });
   } catch (err) {
     console.error("Weather fetch failed:", err);
+    return new Response(
+      JSON.stringify({ error: "날씨 데이터를 불러올 수 없습니다" }),
+      {
+        status: 503,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      }
+    );
   }
-
-  return new Response(
-    JSON.stringify({ cities, timestamp: Date.now() }),
-    {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=1800, s-maxage=1800",
-      },
-    }
-  );
 }
