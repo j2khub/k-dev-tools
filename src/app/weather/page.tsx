@@ -99,11 +99,13 @@ export default function WeatherPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
   const [selectedCity, setSelectedCity] = useState("seoul");
+  const [model, setModel] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
       const json = await fetchWeatherDirect();
       setCities(json.cities);
+      setModel(json.model);
       setLastUpdated(json.timestamp);
       setError(null);
     } catch (e) {
@@ -416,7 +418,7 @@ export default function WeatherPage() {
 
           {/* G. 출처 */}
           <p className="text-xs text-muted-foreground text-center">
-            데이터: Open-Meteo (KMA 모델) | 30분 캐시
+            데이터: Open-Meteo ({model === "kma_seamless" ? "기상청 KMA 모델" : "기본 모델"}) | 30분 캐시
           </p>
         </>
       ) : (
