@@ -3,16 +3,16 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "베스트셀러 도서",
   description:
-    "알라딘 베스트셀러, 신간, 블로거 추천 도서 목록을 확인하세요.",
+    "예스24 종합·월간 베스트셀러와 주목할 신간 도서 목록을 확인하세요.",
   alternates: { canonical: "/books/" },
   openGraph: {
     title: "베스트셀러 도서",
-    description: "알라딘 베스트셀러, 신간, 블로거 추천 도서 목록",
+    description: "예스24 종합·월간 베스트셀러와 주목할 신간 도서 목록",
     url: "/books",
   },
   twitter: {
     title: "베스트셀러 도서 | AlphaK Tools",
-    description: "알라딘 베스트셀러, 신간, 블로거 추천 도서 목록",
+    description: "예스24 종합·월간 베스트셀러와 주목할 신간 도서 목록",
   },
 };
 

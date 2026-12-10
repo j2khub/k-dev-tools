@@ -239,8 +239,11 @@ export default function Home() {
 
   const fetchBooks = useCallback(async (signal?: AbortSignal) => {
     try {
-      const res = await fetch("/api/aladin/bestsellers", { signal });
-      if (!res.ok) throw new Error("도서 데이터를 불러올 수 없습니다");
+      const res = await fetch("/api/books", { signal });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? "도서 데이터를 불러올 수 없습니다");
+      }
       const json = await res.json();
       setBooks(json.bestsellers?.slice(0, 4) ?? []);
       setBooksError(null);
@@ -481,18 +484,28 @@ export default function Home() {
                     </div>
                   ))
                 : books.map((book) => (
-                    <Link
+                    // 예스24 Open API 이용 조건: 도서마다 예스24 상세 페이지로 연결한다
+                    <a
                       key={book.itemId}
-                      href="/books"
+                      href={book.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${book.title} — 예스24 상세 페이지`}
                       className="group rounded-lg border bg-card overflow-hidden hover:border-primary/30 transition-colors"
                     >
-                      <div className="overflow-hidden">
-                        <img
-                          src={book.cover}
-                          alt={book.title}
-                          className="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
-                        />
+                      <div className="overflow-hidden aspect-[2/3] bg-muted">
+                        {book.cover ? (
+                          <img
+                            src={book.cover}
+                            alt={book.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                            <BookOpen className="h-8 w-8" />
+                          </div>
+                        )}
                       </div>
                       <div className="p-2.5">
                         <p className="text-sm font-medium line-clamp-2" title={book.title}>
@@ -502,9 +515,17 @@ export default function Home() {
                           {book.author}
                         </p>
                       </div>
-                    </Link>
+                    </a>
                   ))}
             </div>
+          )}
+          {!booksError && !booksLoading && books.length > 0 && (
+            <p className="text-xs text-muted-foreground mt-2 text-right">
+              데이터 출처:{" "}
+              <a href="https://www.yes24.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">
+                예스24
+              </a>
+            </p>
           )}
         </section>
 

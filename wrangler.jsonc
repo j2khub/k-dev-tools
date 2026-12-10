@@ -2,7 +2,7 @@
   "name": "tools",
   "main": "src/worker.ts",
   "compatibility_date": "2026-02-12",
-  // ALADIN_API_KEY는 `wrangler secret put ALADIN_API_KEY`로 설정
+  // YES24_API_KEY는 `wrangler secret put YES24_API_KEY`로 설정 (예스24 개발자센터 발급)
   "assets": {
     "directory": "./out",
     "binding": "ASSETS"
