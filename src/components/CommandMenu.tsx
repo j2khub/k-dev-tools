@@ -4,9 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { tools } from "@/lib/tools-list";
-import { Search, CalendarDays, CloudSun } from "lucide-react";
+import { Search, CalendarDays, CloudSun, Gamepad2 } from "lucide-react";
 
 const pageLinks = [
+  {
+    name: "게임",
+    description: "반응속도, 타자 연습, 사다리타기, 돌림판, 오목, 구구단",
+    href: "/games",
+    keywords: "게임 game 미니게임 놀이",
+  },
   {
     name: "날씨",
     description: "주요 도시 현재 날씨, 7일 예보, 시간별 기온",
@@ -87,6 +93,8 @@ export function CommandMenu() {
                     >
                       {page.href === "/weather" ? (
                         <CloudSun className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      ) : page.href === "/games" ? (
+                        <Gamepad2 className="h-4 w-4 shrink-0 text-muted-foreground" />
                       ) : (
                         <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" />
                       )}

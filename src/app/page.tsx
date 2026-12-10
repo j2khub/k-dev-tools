@@ -11,14 +11,13 @@ import {
   ArrowRight,
   Star,
   Search,
+  Gamepad2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useFavorites } from "@/hooks/useFavorites";
 import { tools } from "@/lib/tools-list";
 import { fetchWeatherDirect } from "@/lib/weather-client";
-import {
-  y2018, y2019, y2020, y2021, y2022, y2023, y2024, y2025, y2026,
-} from "@hyunbinseo/holidays-kr";
+import { KR_HOLIDAYS } from "@/lib/kr-holidays";
 
 // ── Types ──────────────────────────────────────────────
 
@@ -90,18 +89,13 @@ function getWmo(code: number) {
 
 // ── Holiday helpers ────────────────────────────────────
 
-const KR_DATA: Record<number, Readonly<Record<string, ReadonlyArray<string>>>> = {
-  2018: y2018, 2019: y2019, 2020: y2020, 2021: y2021,
-  2022: y2022, 2023: y2023, 2024: y2024, 2025: y2025, 2026: y2026,
-};
-
 function getNextKoreanHoliday(): { name: string; date: Date } | null {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const year = today.getFullYear();
 
   for (const y of [year, year + 1]) {
-    const data = KR_DATA[y];
+    const data = KR_HOLIDAYS[y];
     if (!data) continue;
     const entries = Object.entries(data).sort(([a], [b]) => a.localeCompare(b));
     for (const [dateStr, names] of entries) {
@@ -324,6 +318,23 @@ export default function Home() {
             <h2 className="text-xl font-semibold mb-0.5">도구 모음</h2>
             <p className="text-sm text-muted-foreground">
               PDF, 계산기, 변환, 텍스트, 이미지, 생성기, 개발도구 등 70개 이상의 유틸리티
+            </p>
+          </div>
+          <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+        </Link>
+
+        {/* ── 게임 배너 ── */}
+        <Link
+          href="/games"
+          className="group flex items-center gap-4 p-5 rounded-xl border bg-card hover:border-primary/50 hover:shadow-lg transition-all"
+        >
+          <div className="p-3 rounded-lg bg-primary/10 text-primary shrink-0">
+            <Gamepad2 className="h-6 w-6" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h2 className="text-lg font-semibold mb-0.5">게임</h2>
+            <p className="text-sm text-muted-foreground">
+              반응속도, 타자 연습, 사다리타기, 돌림판, 오목, 구구단 퀴즈
             </p>
           </div>
           <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />

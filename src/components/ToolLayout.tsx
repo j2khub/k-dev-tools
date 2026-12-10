@@ -20,6 +20,10 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
   const currentTool = tools.find((t) => t.href === hrefFromPath) ?? tools.find((t) => t.name === title);
   const { toggle, isFavorite } = useFavorites();
   const favorited = currentTool ? isFavorite(currentTool.href) : false;
+  const isGame = currentTool?.category === "게임";
+  const parent = isGame
+    ? { name: "게임", href: "/games", back: "모든 게임" }
+    : { name: "도구", href: "/tools", back: "모든 도구" };
 
   const relatedTools = currentTool
     ? tools.filter(
@@ -39,18 +43,18 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
           <BreadcrumbJsonLd
             items={[
               { name: "홈", href: "/" },
-              { name: "도구", href: "/tools" },
+              { name: parent.name, href: parent.href },
               { name: currentTool.name, href: currentTool.href },
             ]}
           />
         </>
       )}
       <Link
-        href="/tools"
+        href={parent.href}
         className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 sm:mb-6 transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
-        모든 도구
+        {parent.back}
       </Link>
       <div className="flex items-start justify-between mb-6">
         <div>
@@ -77,7 +81,7 @@ export function ToolLayout({ title, description, children }: ToolLayoutProps) {
       {children}
       {relatedTools.length > 0 && (
         <div className="mt-12 pt-8 border-t">
-          <h2 className="text-lg font-semibold mb-4">관련 도구</h2>
+          <h2 className="text-lg font-semibold mb-4">{isGame ? "다른 게임" : "관련 도구"}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {relatedTools.map((tool) => (
               <Link
