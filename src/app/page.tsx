@@ -334,7 +334,7 @@ export default function Home() {
           <div className="flex-1 min-w-0">
             <h2 className="text-lg font-semibold mb-0.5">게임</h2>
             <p className="text-sm text-muted-foreground">
-              반응속도, 타자 연습, 사다리타기, 돌림판, 오목, 구구단 퀴즈
+              오목, 스도쿠, 지뢰찾기, 숫자야구, 반응속도, 타자 연습, 사다리타기, 돌림판 등 22가지
             </p>
           </div>
           <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />

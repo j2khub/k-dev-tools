@@ -488,6 +488,90 @@ export const tools: Tool[] = [
     href: "/tools/menu-picker",
     category: "게임",
   },
+  {
+    name: "숫자야구",
+    description: "스트라이크와 볼 힌트로 컴퓨터가 정한 숫자를 맞힙니다",
+    href: "/tools/number-baseball",
+    category: "게임",
+  },
+  {
+    name: "카드 짝맞추기",
+    description: "뒤집힌 카드 중 같은 그림 두 장을 찾아 모두 짝지어 봅니다",
+    href: "/tools/memory-cards",
+    category: "게임",
+  },
+  {
+    name: "지뢰찾기",
+    description: "숫자 힌트로 지뢰 위치를 추리하며 안전한 칸을 모두 엽니다",
+    href: "/tools/minesweeper",
+    category: "게임",
+  },
+  {
+    name: "스도쿠",
+    description: "가로·세로·3×3 칸에 1~9가 한 번씩 들어가도록 빈칸을 채웁니다",
+    href: "/tools/sudoku",
+    category: "게임",
+  },
+  {
+    name: "순서대로 누르기",
+    description: "흩어진 숫자를 1부터 차례로 빠르게 누르는 집중력 게임입니다",
+    href: "/tools/number-order",
+    category: "게임",
+  },
+  {
+    name: "초성 퀴즈",
+    description: "초성만 보고 어떤 낱말인지 맞히는 퀴즈입니다",
+    href: "/tools/chosung-quiz",
+    category: "게임",
+  },
+  {
+    name: "클릭 속도 테스트",
+    description: "정해진 시간 동안 몇 번 클릭하는지 세어 초당 클릭 수를 잽니다",
+    href: "/tools/click-speed",
+    category: "게임",
+  },
+  {
+    name: "에임 연습",
+    description: "화면 곳곳에 나타나는 과녁을 빠르고 정확하게 누르는 연습을 합니다",
+    href: "/tools/aim-trainer",
+    category: "게임",
+  },
+  {
+    name: "색깔 글자 테스트",
+    description: "글자의 뜻이 아니라 글자 색을 고르는 집중력 테스트입니다",
+    href: "/tools/color-word",
+    category: "게임",
+  },
+  {
+    name: "순서 기억",
+    description: "차례로 켜지는 칸의 순서를 기억해 그대로 따라 누르는 기억력 게임입니다",
+    href: "/tools/sequence-memory",
+    category: "게임",
+  },
+  {
+    name: "주사위·동전 던지기",
+    description: "주사위를 굴리거나 동전을 던져 무작위로 결과를 정합니다",
+    href: "/tools/dice-coin",
+    category: "게임",
+  },
+  {
+    name: "가위바위보",
+    description: "컴퓨터와 가위바위보를 하며 연승 기록에 도전합니다",
+    href: "/tools/rock-paper-scissors",
+    category: "게임",
+  },
+  {
+    name: "팀 나누기",
+    description: "이름을 넣으면 무작위로 섞어 인원이 고르게 팀을 나눕니다",
+    href: "/tools/team-splitter",
+    category: "게임",
+  },
+  {
+    name: "빙고판 만들기",
+    description: "숫자나 낱말로 무작위 빙고판을 만들고 칸을 눌러 표시합니다",
+    href: "/tools/bingo-maker",
+    category: "게임",
+  },
 ];
 
 export const categories = [...new Set(tools.map((t) => t.category))];
