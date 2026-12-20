@@ -49,17 +49,20 @@ for (const tool of tools) {
   }
 
   const content = `import type { Metadata } from "next";
+import { OG_IMAGES, TWITTER_IMAGE } from "@/lib/og";
 
 export const metadata: Metadata = {
   title: "${tool.name}",
   description: "${tool.description}",
   alternates: { canonical: "${tool.href}/" },
   openGraph: {
+    images: OG_IMAGES,
     title: "${tool.name}",
     description: "${tool.description}",
     url: "${tool.href}/",
   },
   twitter: {
+    ...TWITTER_IMAGE,
     title: "${tool.name} | AlphaK Tools",
     description: "${tool.description}",
   },

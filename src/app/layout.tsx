@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { WebSiteJsonLd } from "@/components/JsonLd";
+import { OG_IMAGES, TWITTER_IMAGE } from "@/lib/og";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,21 +36,13 @@ export const metadata: Metadata = {
     description:
       "PDF 편집, 이미지 변환, 계산기, 개발 도구 등 70개 이상의 무료 온라인 도구",
     url: SITE_URL,
-    images: [
-      {
-        url: "/icon-512.png",
-        width: 512,
-        height: 512,
-        alt: "AlphaK Tools",
-      },
-    ],
+    images: OG_IMAGES,
   },
   twitter: {
-    card: "summary_large_image",
+    ...TWITTER_IMAGE,
     title: "AlphaK 무료 온라인 도구 모음",
     description:
       "PDF 편집, 이미지 변환, 계산기, 개발 도구 등 70개 이상의 무료 온라인 도구",
-    images: ["/icon-512.png"],
   },
   robots: {
     index: true,
